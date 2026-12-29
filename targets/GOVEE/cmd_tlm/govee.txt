@@ -40,29 +40,41 @@ COMMAND <%= target_name %> SET_RGB BIG_ENDIAN "Sets an RGB color"
   APPEND_PARAMETER BLUE 8 UINT 0 255 255 "Blue channel"
     KEY $.msg.data.color.b
 
+<% default_kelvin = 4000.clamp(Integer(govee_min_kelvin), Integer(govee_max_kelvin)) %>
 COMMAND <%= target_name %> SET_COLOR_TEMPERATURE BIG_ENDIAN "Sets white color temperature"
   ACCESSOR openc3/accessors/json_accessor.py
   TEMPLATE '{"msg":{"cmd":"colorwc","data":{"color":{"r":0,"g":0,"b":0},"colorTemInKelvin":4000}}}'
-  APPEND_PARAMETER KELVIN 16 UINT 2000 9000 4000 "Color temperature"
+  APPEND_PARAMETER KELVIN 16 UINT <%= govee_min_kelvin %> <%= govee_max_kelvin %> <%= default_kelvin %> "Color temperature"
     KEY $.msg.data.colorTemInKelvin
     UNITS KELVIN K
 
-COMMAND <%= target_name %> SET_SCENE BIG_ENDIAN "Activates a Govee scene (model support varies)"
+<%
+  # The numbers differ between models: 4 is Dripping on an H607C. These are the scenes
+  # which Govee's app has for the model and which don't need more data than a number.
+  scenes = {
+    "H607C" => {
+      "NIGHT_LIGHT" => 2, "GRADIENT" => 3, "DRIPPING" => 4, "GLEAM" => 5, "STRIKE" => 6,
+      "GRAFFITI" => 7, "BREATHE" => 8, "WORK" => 9, "READING" => 10, "FIREWORKS" => 11,
+      "RIPPLE" => 12, "LAVA" => 13, "CROSSING" => 21, "RAINBOW" => 22, "WHITE_LIGHT" => 23
+    },
+    "OTHER" => {
+      "SUNRISE" => 0, "SUNSET" => 1, "MOVIE" => 4, "DATING" => 5, "ROMANTIC" => 7,
+      "TWINKLE" => 8, "CANDLELIGHT" => 9, "BREATHE" => 10, "SNOWFLAKE" => 15,
+      "ENERGETIC" => 16, "CROSSING" => 21
+    }
+  }.fetch(govee_model).transform_values do |number|
+    frame = [0x33, 0x05, 0x04, number] + [0] * 15
+    [(frame << frame.reduce(:^)).pack("C*")].pack("m0")
+  end
+%>
+COMMAND <%= target_name %> SET_SCENE BIG_ENDIAN "Activates a Govee scene"
   ACCESSOR openc3/accessors/json_accessor.py
-  TEMPLATE '{"msg":{"cmd":"ptReal","data":{"command":["MwUEAAAAAAAAAAAAAAAAAAAAADI="]}}}'
-  APPEND_PARAMETER SCENE 224 STRING "MwUEAAAAAAAAAAAAAAAAAAAAADI=" "Scene to activate"
+  TEMPLATE '{"msg":{"cmd":"ptReal","data":{"command":["<%= scenes.values.first %>"]}}}'
+  APPEND_PARAMETER SCENE 224 STRING "<%= scenes.values.first %>" "Scene to activate"
     KEY $.msg.data.command[0]
-    STATE SUNRISE "MwUEAAAAAAAAAAAAAAAAAAAAADI="
-    STATE SUNSET "MwUEAQAAAAAAAAAAAAAAAAAAADM="
-    STATE MOVIE "MwUEBAAAAAAAAAAAAAAAAAAAADY="
-    STATE DATING "MwUEBQAAAAAAAAAAAAAAAAAAADc="
-    STATE ROMANTIC "MwUEBwAAAAAAAAAAAAAAAAAAADU="
-    STATE TWINKLE "MwUECAAAAAAAAAAAAAAAAAAAADo="
-    STATE CANDLELIGHT "MwUECQAAAAAAAAAAAAAAAAAAADs="
-    STATE SNOWFLAKE "MwUEDwAAAAAAAAAAAAAAAAAAAD0="
-    STATE ENERGETIC "MwUEEAAAAAAAAAAAAAAAAAAAACI="
-    STATE BREATHE "MwUECgAAAAAAAAAAAAAAAAAAADg="
-    STATE CROSSING "MwUEFQAAAAAAAAAAAAAAAAAAACc="
+<% scenes.each do |scene, command| %>
+    STATE <%= scene %> "<%= command %>"
+<% end %>
 
 COMMAND <%= target_name %> SET_SCENE_NUMBER BIG_ENDIAN "Activates a scene by its raw numeric identifier (0-255)"
   ACCESSOR openc3/accessors/json_accessor.py

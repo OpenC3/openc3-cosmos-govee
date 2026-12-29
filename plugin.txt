@@ -1,18 +1,26 @@
-# One plugin instance controls one Govee device. Install another instance with
-# a different target name and IP address for each additional light.
+# One plugin instance controls one Govee device. Two instances only work on
+# separate hosts, because every light sends its replies to UDP/4002.
 VARIABLE govee_target_name GOVEE
 VARIABLE govee_device_ip 192.168.2.249
+VARIABLE govee_model OTHER
+  VARIABLE_DESCRIPTION "Chooses the names of the scenes, as their numbers differ between models"
+  VARIABLE_STATE "H607C (Floor Lamp 2)" H607C
+  VARIABLE_STATE "Other: scene names may not match" OTHER
 VARIABLE govee_command_port 4003
 VARIABLE govee_listen_port 4002
 VARIABLE govee_bind_address 0.0.0.0
-VARIABLE govee_poll_interval 5.0
+VARIABLE govee_poll_interval 1.0
+  VARIABLE_DESCRIPTION "Seconds between status requests. Panels show a change after at most this long."
+VARIABLE govee_min_kelvin 2000
+  VARIABLE_DESCRIPTION "Warmest white of this model, in kelvin"
+VARIABLE govee_max_kelvin 9000
+  VARIABLE_DESCRIPTION "Coolest white of this model, in kelvin"
 VARIABLE govee_bridge DEFAULT
 
 TARGET GOVEE <%= govee_target_name %>
 
 # Govee's LAN API receives commands on UDP/4003 and sends replies to UDP/4002.
-# Using 4002 as both the read port and command source port creates a connected
-# UDP socket, which also filters telemetry to the configured device.
+# The socket accepts replies from any device, not only the configured one.
 INTERFACE <%= govee_target_name %>_INT openc3/interfaces/udp_interface.py <%= govee_device_ip %> <%= govee_command_port %> <%= govee_listen_port %> <%= govee_listen_port %> None 1 10.0 None <%= govee_bind_address %>
   BRIDGE <%= govee_bridge %>
   MAP_TARGET <%= govee_target_name %>

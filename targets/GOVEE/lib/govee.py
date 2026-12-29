@@ -34,8 +34,9 @@ class Govee:
         )
 
     def set_scene(self, scene):
-        """Activate a named scene such as SUNRISE, MOVIE, or CANDLELIGHT."""
-        return cmd(f"{self.target} SET_SCENE with SCENE {str(scene).upper()}")
+        """Activate one of the model's named scenes, such as "crossing"."""
+        name = str(scene).upper().replace(" ", "_")
+        return cmd(f"{self.target} SET_SCENE with SCENE {name}")
 
     def set_scene_number(self, scene_number):
         """Activate a raw scene identifier from 0 through 255."""
