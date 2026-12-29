@@ -1,0 +1,29 @@
+DASHBOARD "<%= target_name %> Control"
+  SETTING ICON mdi-lightbulb-outline
+  SETTING COLOR "#ffb302"
+
+PANEL LIGHT 0 0 4 8 "Light"
+  TARGET <%= target_name %>
+END
+
+PANEL SWITCH 4 0 3 4 "Power"
+  TARGET <%= target_name %>
+END
+
+PANEL COMMAND 4 4 3 4 "Scene"
+  COMMAND <%= target_name %> SET_SCENE
+  SETTING CONFIRM CLICK
+END
+
+PANEL GRAPH 7 0 5 4 "Brightness"
+  ITEM <%= target_name %> STATUS BRIGHTNESS
+END
+
+PANEL GRAPH 7 4 5 4 "Color"
+  ITEM <%= target_name %> STATUS RED
+    ITEM_SETTING COLOR "#ff5c5c"
+  ITEM <%= target_name %> STATUS GREEN
+    ITEM_SETTING COLOR "#56f000"
+  ITEM <%= target_name %> STATUS BLUE
+    ITEM_SETTING COLOR "#4dacff"
+END

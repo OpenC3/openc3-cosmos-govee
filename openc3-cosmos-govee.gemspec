@@ -35,7 +35,7 @@ Gem::Specification.new do |s|
     "openc3_store_title" => "Govee Local LAN API",
     "openc3_store_description" => "Monitor and control Govee lights locally over UDP without the Govee cloud.",
     "openc3_store_keywords" => "Govee, light, lighting, LAN, local, UDP, IoT",
-    "openc3_cosmos_minimum_version" => "7.2.0", # OPTIONAL
+    "openc3_cosmos_minimum_version" => "8.0.0", # OPTIONAL
     "openc3_store_access_type" => "public" # OPTIONAL
   }
 end
